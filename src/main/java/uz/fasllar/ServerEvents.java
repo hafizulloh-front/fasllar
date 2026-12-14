@@ -217,13 +217,13 @@ public class ServerEvents {
             }
             if (p.getPersistentData().getBoolean("fasllarWarm")) return;
             // O'yin har tikda 2 ta ayiradi. Zirhsiz va shamolda tezroq sovqotasiz.
-            boolean armored = !p.getInventory().getArmor().stream().allMatch(ItemStack::isEmpty);
+            boolean armored = !p.getInventory().armor.stream().allMatch(ItemStack::isEmpty);
             boolean slow = umbrella || armored;
             int add = slow && p.tickCount % 2 == 0 ? 2 : 3;
             p.setTicksFrozen(Math.min(p.getTicksRequiredToFreeze() + 2, p.getTicksFrozen() + add));
         } else if (Season.current == Season.YOZ && p.tickCount % 100 == 0) {
             if (umbrella || !level.isDay() || level.isRaining() || !level.canSeeSky(pos) || p.isInWater()) return;
-            p.getFoodData().causeFoodExhaustion(0.8f);
+            p.causeFoodExhaustion(0.8f);
             if (level.getDayTime() % 24000 > 4000 && level.getDayTime() % 24000 < 9000) {
                 p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 110, 0, true, false));
             }
