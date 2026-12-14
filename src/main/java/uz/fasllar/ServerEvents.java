@@ -59,9 +59,7 @@ public class ServerEvents {
         wind(level);
         long time = level.getGameTime();
         if (time % 40 == 0) Net.sendAll();
-        if (time % 10 == 0) {
-            for (ServerPlayer player : level.players()) updateAround(level, player);
-        }
+        for (ServerPlayer player : level.players()) Sweep.run(level, player);
         if (time % 200 == 0 && Fasllar.DECORATIONS.get()) Villages.update(level);
     }
 
@@ -70,7 +68,7 @@ public class ServerEvents {
         if (day == lastWeatherDay) return;
         lastWeatherDay = day;
         float chance = switch (Season.current) {
-            case QISH -> 0.5f;
+            case QISH -> 0.85f;
             case BAHOR -> 0.55f;
             case YOZ -> 0.1f;
             case KUZ -> 0.45f;
@@ -95,85 +93,8 @@ public class ServerEvents {
         Season.windZ = (float) Math.sin(angle);
     }
 
-    private static void updateAround(ServerLevel level, ServerPlayer player) {
-        RandomSource r = level.random;
-        for (int i = 0; i < Fasllar.SAMPLES.get(); i++) {
-            int x = player.getBlockX() + r.nextInt(RADIUS * 2 + 1) - RADIUS;
-            int z = player.getBlockZ() + r.nextInt(RADIUS * 2 + 1) - RADIUS;
-            if (!level.hasChunk(x >> 4, z >> 4)) continue;
-            BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, new BlockPos(x, 0, z));
-            if (Season.current == Season.QISH) {
-                freeze(level, top);
-            } else {
-                thaw(level, top);
-            }
-            plants(level, top);
-        }
-    }
-
-    private static void freeze(ServerLevel level, BlockPos top) {
-        if (!level.getBiome(top).value().hasPrecipitation()) return;
-        BlockPos below = top.below();
-        BlockState ground = level.getBlockState(below);
-        if (ground.is(Blocks.WATER) && level.getFluidState(below).getType() == Fluids.WATER) {
-            level.setBlockAndUpdate(below, Blocks.ICE.defaultBlockState());
-            return;
-        }
-        if (!level.isRaining()) return;
-
-        // Shamol qorni to'siqqa olib borib uradi: devor oldida uyum balandroq bo'ladi
-        Direction downwind = Direction.getNearest(Season.windX, 0, Season.windZ);
-        BlockPos wall = top.relative(downwind);
-        boolean drift = level.hasChunkAt(wall) && level.getBlockState(wall).isSolidRender(level, wall);
-        int max = drift ? 2 + Math.round(Season.windPower * 4) : 2;
-
-        BlockState here = level.getBlockState(top);
-        if (here.is(Blocks.SNOW)) {
-            int layers = here.getValue(SnowLayerBlock.LAYERS);
-            if (layers < max && level.random.nextFloat() < (drift ? 0.6f : 0.2f)) {
-                level.setBlockAndUpdate(top, here.setValue(SnowLayerBlock.LAYERS, layers + 1));
-            }
-        } else if (here.isAir() && Blocks.SNOW.defaultBlockState().canSurvive(level, top)) {
-            level.setBlockAndUpdate(top, Blocks.SNOW.defaultBlockState());
-        }
-    }
-
-    private static void thaw(ServerLevel level, BlockPos top) {
-        if (level.getBiome(top).value().getBaseTemperature() < 0.15f) return; // doimiy qorli joylar
-        for (BlockPos pos : new BlockPos[] {top, top.below()}) {
-            BlockState state = level.getBlockState(pos);
-            if (state.is(Blocks.SNOW)) {
-                int layers = state.getValue(SnowLayerBlock.LAYERS);
-                if (layers > 1) {
-                    level.setBlockAndUpdate(pos, state.setValue(SnowLayerBlock.LAYERS, layers - 1));
-                } else {
-                    level.removeBlock(pos, false);
-                }
-                return;
-            }
-            if (state.is(Blocks.ICE)) {
-                level.setBlockAndUpdate(pos, Blocks.WATER.defaultBlockState());
-                return;
-            }
-        }
-    }
-
     private static boolean isVanilla(Block block) {
         return "minecraft".equals(ForgeRegistries.BLOCKS.getKey(block).getNamespace());
-    }
-
-    /** Ekinlar: bahorda tez o'sadi, qishda ochiq havoda asta quriydi. */
-    private static void plants(ServerLevel level, BlockPos top) {
-        for (BlockPos pos : new BlockPos[] {top, top.below()}) {
-            BlockState state = level.getBlockState(pos);
-            if (!(state.getBlock() instanceof CropBlock) || !isVanilla(state.getBlock())) continue;
-            if (Season.current == Season.BAHOR) {
-                state.randomTick(level, pos, level.random);
-            } else if (Season.current == Season.QISH && !Shelter.hasRoof(level, pos)
-                    && level.getBrightness(LightLayer.BLOCK, pos) < 10 && level.random.nextFloat() < 0.05f) {
-                level.destroyBlock(pos, false);
-            }
-        }
     }
 
     @SubscribeEvent

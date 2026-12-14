@@ -1,0 +1,1 @@
+{"variants": {"kind=slab": {"model": "fasllar:block/qor_slab"}, "kind=path": {"model": "fasllar:block/qor_path"}, "kind=north": {"model": "fasllar:block/qor_stairs", "y": 0}, "kind=east": {"model": "fasllar:block/qor_stairs", "y": 90}, "kind=south": {"model": "fasllar:block/qor_stairs", "y": 180}, "kind=west": {"model": "fasllar:block/qor_stairs", "y": 270}}}

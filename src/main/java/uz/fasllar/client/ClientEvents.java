@@ -72,6 +72,7 @@ public class ClientEvents {
         footprints(level, me);
         sounds(level, me);
         particles(level, me);
+        blizzard(level, me);
     }
 
     private static void snowOnBody(ClientLevel level, Player p) {
@@ -172,6 +173,26 @@ public class ClientEvents {
                     && level.getBlockState(p).is(BlockTags.LEAVES) && level.getBlockState(p.below()).isAir()) {
                 level.addParticle(new BlockParticleOption(ParticleTypes.FALLING_DUST,
                         Blocks.ORANGE_TERRACOTTA.defaultBlockState()), x, p.getY() - 0.05, z, vx, 0, vz);
+            }
+        }
+    }
+
+    /** Uzoqdagi qor parchalari: o'yinchi bilan birga yuradi (80 blokgacha). */
+    private static void blizzard(ClientLevel level, LocalPlayer me) {
+        if (Season.current != Season.QISH || !level.isRaining()) return;
+        RandomSource r = level.random;
+        double vx = Season.windX * (0.05 + Season.windPower * 0.5);
+        double vz = Season.windZ * (0.05 + Season.windPower * 0.5);
+        for (int i = 0; i < 40; i++) {
+            double angle = r.nextDouble() * Math.PI * 2;
+            // Yaqinda zichroq, uzoqda siyrakroq
+            double distance = i < 20 ? 3 + r.nextDouble() * 20 : 20 + r.nextDouble() * 65;
+            double x = me.getX() + Math.cos(angle) * distance;
+            double z = me.getZ() + Math.sin(angle) * distance;
+            double y = me.getY() + r.nextDouble() * 18 - 2;
+            BlockPos p = BlockPos.containing(x, y, z);
+            if (level.hasChunkAt(p) && level.canSeeSky(p) && level.getBlockState(p).isAir()) {
+                level.addAlwaysVisibleParticle(ParticleTypes.SNOWFLAKE, true, x, y, z, vx, -0.08, vz);
             }
         }
     }
