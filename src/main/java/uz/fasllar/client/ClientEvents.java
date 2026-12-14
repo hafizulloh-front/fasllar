@@ -160,7 +160,7 @@ public class ClientEvents {
         RandomSource r = level.random;
         double vx = Season.windX * Season.windPower * 0.3;
         double vz = Season.windZ * Season.windPower * 0.3;
-        for (int i = 0; i < 6; i++) {
+        for (int i = 0; i < 3; i++) {
             double x = me.getX() + r.nextInt(25) - 12;
             double y = me.getY() + r.nextInt(10) - 1;
             double z = me.getZ() + r.nextInt(25) - 12;

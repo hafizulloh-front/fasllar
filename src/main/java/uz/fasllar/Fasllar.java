@@ -28,7 +28,7 @@ public class Fasllar {
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
         DAYS = b.comment("Bitta fasl necha kun").defineInRange("faslKunlari", 35, 1, 1000);
-        SAMPLES = b.comment("Kompyuter qotsa kamaytiring").defineInRange("yangilanishSoni", 16, 1, 200);
+        SAMPLES = b.comment("Kompyuter qotsa kamaytiring").defineInRange("blokYangilanishi", 6, 1, 200);
         TEMPERATURE = b.comment("Sovqotish va issiqlash").define("harorat", true);
         DECORATIONS = b.comment("Qishloqda fasliy bezaklar").define("qishloqBezaklari", true);
         SPEC = b.build();

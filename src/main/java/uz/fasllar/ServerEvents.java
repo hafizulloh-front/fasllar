@@ -8,8 +8,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.npc.Villager;
@@ -39,7 +37,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 
 @Mod.EventBusSubscriber(modid = Fasllar.ID)
 public class ServerEvents {
-    private static final int RADIUS = 64;
+    private static final int RADIUS = 40;
     private static Season last;
     private static long lastWeatherDay = -1;
     private static float targetAngle = 0, angle = 0, targetPower = 0.3f;
@@ -61,7 +59,7 @@ public class ServerEvents {
         wind(level);
         long time = level.getGameTime();
         if (time % 40 == 0) Net.sendAll();
-        if (time % 4 == 0) {
+        if (time % 10 == 0) {
             for (ServerPlayer player : level.players()) updateAround(level, player);
         }
         if (time % 200 == 0 && Fasllar.DECORATIONS.get()) Villages.update(level);
@@ -206,27 +204,22 @@ public class ServerEvents {
         if (!Fasllar.TEMPERATURE.get() || p.isCreative() || p.isSpectator()) return;
         Level level = p.level();
         if (level.dimension() != Level.OVERWORLD) return;
-        BlockPos pos = p.blockPosition().above();
-        boolean umbrella = p.getMainHandItem().is(Fasllar.SOYABON.get())
-                || p.getOffhandItem().is(Fasllar.SOYABON.get());
+        BlockPos head = BlockPos.containing(p.getX(), p.getEyeY(), p.getZ());
 
         if (Season.current == Season.QISH) {
-            if (!p.canFreeze() || level.getBrightness(LightLayer.BLOCK, pos) >= 11) return;
-            if (p.tickCount % 40 == 0) {
-                p.getPersistentData().putBoolean("fasllarWarm", Shelter.isWarmRoom(level, pos));
+            // Sovqotish faqat boshigacha qor ostida ko'milib qolganda. Qor yog'ishi ta'sir qilmaydi.
+            // Porox qor (powder snow) uchun o'yinning o'z qoidasi ishlaydi.
+            BlockState state = level.getBlockState(head);
+            boolean buried = state.is(Blocks.SNOW_BLOCK)
+                    || (state.is(Blocks.SNOW) && state.getValue(SnowLayerBlock.LAYERS) == 8);
+            if (buried && p.canFreeze()) {
+                p.setTicksFrozen(Math.min(p.getTicksRequiredToFreeze() + 2, p.getTicksFrozen() + 3));
             }
-            if (p.getPersistentData().getBoolean("fasllarWarm")) return;
-            // O'yin har tikda 2 ta ayiradi. Zirhsiz va shamolda tezroq sovqotasiz.
-            boolean armored = !p.getInventory().armor.stream().allMatch(ItemStack::isEmpty);
-            boolean slow = umbrella || armored;
-            int add = slow && p.tickCount % 2 == 0 ? 2 : 3;
-            p.setTicksFrozen(Math.min(p.getTicksRequiredToFreeze() + 2, p.getTicksFrozen() + add));
         } else if (Season.current == Season.YOZ && p.tickCount % 100 == 0) {
-            if (umbrella || !level.isDay() || level.isRaining() || !level.canSeeSky(pos) || p.isInWater()) return;
-            p.causeFoodExhaustion(0.8f);
-            if (level.getDayTime() % 24000 > 4000 && level.getDayTime() % 24000 < 9000) {
-                p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 110, 0, true, false));
-            }
+            boolean umbrella = p.getMainHandItem().is(Fasllar.SOYABON.get())
+                    || p.getOffhandItem().is(Fasllar.SOYABON.get());
+            if (umbrella || !level.isDay() || level.isRaining() || !level.canSeeSky(head) || p.isInWater()) return;
+            p.causeFoodExhaustion(0.8f); // sekinlashtirmaydi, faqat tezroq och qoladi
         }
     }
 

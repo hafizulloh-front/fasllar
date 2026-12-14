@@ -3,7 +3,7 @@ loaderVersion="[47,)"
 license="All Rights Reserved"
 [[mods]]
 modId="fasllar"
-version="1.0.0"
+version="1.0.1"
 displayName="Fasllar"
 description="Minecraft uchun to'rt fasl"
 [[dependencies.fasllar]]
