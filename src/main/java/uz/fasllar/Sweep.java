@@ -111,7 +111,6 @@ public class Sweep {
 
         boolean plant = here.is(Blocks.GRASS) || here.is(Blocks.FERN) || here.is(Blocks.TALL_GRASS)
                 || here.is(Blocks.LARGE_FERN) || here.is(BlockTags.FLOWERS) && here.getFluidState().isEmpty();
-        Block bare = Fasllar.BARE_LEAVES.get();
 
         if (here.is(Blocks.SNOW)) {
             if (!level.isRaining()) return 0;
@@ -127,7 +126,7 @@ public class Sweep {
             return 0;
         }
 
-        if (!here.isAir() && !plant && !here.is(bare)) return 0;
+        if (!here.isAir() && !plant) return 0;
         if (Blocks.SNOW.defaultBlockState().canSurvive(level, top)) {
             level.setBlock(top, Blocks.SNOW.defaultBlockState(), 2);
             return 1;
